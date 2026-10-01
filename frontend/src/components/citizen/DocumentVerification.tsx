@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 export const DocumentVerification: React.FC = () => {
-  const { verifyDocumentByCode, setSelectedDocumentForPrint, largeTextMode } = useBarangay();
+  const { verifyDocumentCode, setSelectedDocumentForPrint, largeTextMode } = useBarangay();
   const [inputCode, setInputCode] = useState<string>('VER-B4A-78921-99');
   const [searched, setSearched] = useState<boolean>(false);
   const [verifiedDoc, setVerifiedDoc] = useState<any | null>(null);
@@ -24,7 +24,7 @@ export const DocumentVerification: React.FC = () => {
     e.preventDefault();
     if (!inputCode.trim()) return;
 
-    const result = verifyDocumentByCode(inputCode.trim());
+    const result = verifyDocumentCode(inputCode.trim());
     setVerifiedDoc(result || null);
     setSearched(true);
   };
@@ -84,7 +84,7 @@ export const DocumentVerification: React.FC = () => {
               type="button"
               onClick={() => {
                 setInputCode(s.code);
-                const result = verifyDocumentByCode(s.code);
+                const result = verifyDocumentCode(s.code);
                 setVerifiedDoc(result || null);
                 setSearched(true);
               }}

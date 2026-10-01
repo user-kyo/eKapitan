@@ -4,7 +4,7 @@ import { Search, Clock, FileText, CheckCircle2, ShieldAlert } from 'lucide-react
 import { IncidentReport } from '../../types';
 
 export const GuestReportStatus: React.FC = () => {
-  const { incidentReports } = useBarangay();
+  const { incidents } = useBarangay();
   const [reference, setReference] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
   const [foundReport, setFoundReport] = useState<IncidentReport | null>(null);
@@ -14,7 +14,7 @@ export const GuestReportStatus: React.FC = () => {
     const ref = reference.trim().toUpperCase();
     if (!ref) return;
 
-    const report = incidentReports.find(r => r.referenceNumber === ref);
+    const report = incidents.find(r => r.referenceNumber === ref);
     setFoundReport(report || null);
     setHasSearched(true);
   };
@@ -119,7 +119,7 @@ export const GuestReportStatus: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date Reported</p>
-                    <p className="text-sm font-medium text-slate-800">{new Date(foundReport.dateReported).toLocaleDateString()}</p>
+                    <p className="text-sm font-medium text-slate-800">{new Date(foundReport.submittedAt).toLocaleDateString()}</p>
                   </div>
                 </div>
               </div>

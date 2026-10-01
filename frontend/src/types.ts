@@ -32,6 +32,7 @@ export interface Resident {
   isSenior: boolean;
   isPWD: boolean;
   isVoter: boolean;
+  isIndigent?: boolean;
   registeredDate: string;
   status: ResidentStatus;
   notes?: string;
@@ -209,7 +210,7 @@ export interface Appointment {
 export interface Announcement {
   id: string;
   title: string;
-  category: 'Advisory' | 'Health' | 'Event' | 'Program' | 'Emergency';
+  category: string;
   content: string;
   date: string;
   author: string;

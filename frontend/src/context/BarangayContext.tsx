@@ -81,6 +81,8 @@ interface BarangayContextType {
   createIncidentReport: (data: Partial<IncidentReport>) => IncidentReport;
   updateIncidentReportStatus: (id: string, status: IncidentStatus, note: string, assignedTo?: string) => void;
   
+  createAnnouncement: (data: Partial<Announcement>) => void;
+  
   registerResident: (data: Omit<Resident, 'id' | 'residentNumber' | 'registeredDate'>) => Resident;
   resolveDuplicateFlag: (flagId: string, resolution: 'merge' | 'keep_separate' | 'false_positive', notes: string) => void;
   
@@ -174,7 +176,7 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       referenceNumber: 'APT-2026-0044'
     }
   ]);
-  const [announcements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
+  const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(INITIAL_AUDIT_LOGS);
   const [knowledgeBase, setKnowledgeBase] = useState<KnowledgeBaseItem[]>(INITIAL_KNOWLEDGE_BASE);
   const [priorityCriteria, setPriorityCriteria] = useState<PriorityCriteriaConfig[]>(INITIAL_PRIORITY_CRITERIA);
@@ -433,6 +435,22 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     addToast('Ticket Marked as No Show', 'Ticket skipped and archived.', 'warning');
   };
 
+  const createAnnouncement = (data: Partial<Announcement>) => {
+    const newAnnouncement: Announcement = {
+      id: 'anc-' + Date.now(),
+      title: data.title || 'New Announcement',
+      category: data.category || 'Advisory',
+      content: data.content || '',
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      author: currentUser.name,
+      isUrgent: !!data.isUrgent,
+      targetPurok: data.targetPurok
+    };
+    setAnnouncements(prev => [newAnnouncement, ...prev]);
+    logAudit('Posted Announcement', 'Configuration', `New ${newAnnouncement.category}: ${newAnnouncement.title}`);
+    addToast('Announcement Posted', 'Successfully broadcasted to residents.', 'success');
+  };
+
   const createIncidentReport = (data: Partial<IncidentReport>): IncidentReport => {
     const refNum = `INC-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     const newInc: IncidentReport = {
@@ -661,6 +679,7 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         dismissQueueTicket,
         createIncidentReport,
         updateIncidentReportStatus,
+        createAnnouncement,
         registerResident,
         resolveDuplicateFlag,
         updatePriorityConfig,
