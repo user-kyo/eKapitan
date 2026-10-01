@@ -84,11 +84,10 @@ const MainAppContent: React.FC = () => {
 
   // Trigger simulated loading skeleton when route changes
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsPageLoading(true);
     const timer = setTimeout(() => {
       setIsPageLoading(false);
-    }, 600); // 600ms skeleton display
+    }, 150); // Fast skeleton display
     return () => clearTimeout(timer);
   }, [activeTab, currentRole]);
 
