@@ -27,6 +27,7 @@ import { GuestReportIncident } from './components/citizen/GuestReportIncident';
 import { GuestReportStatus } from './components/citizen/GuestReportStatus';
 import { GuestSettings } from './components/citizen/GuestSettings';
 import { GuestHelp } from './components/citizen/GuestHelp';
+import { OfficialsDirectory } from './components/citizen/OfficialsDirectory';
 
 // Staff Components
 import { StaffDashboard } from './components/staff/StaffDashboard';
@@ -40,6 +41,7 @@ import { CashierRevenueDesk } from './components/staff/CashierRevenueDesk';
 import { ExecutiveDashboard } from './components/official/ExecutiveDashboard';
 import { AuditTrailViewer } from './components/official/AuditTrailViewer';
 import { OfficialAnnouncementsManager } from './components/official/OfficialAnnouncementsManager';
+import { ManageOfficials } from './components/official/ManageOfficials';
 
 import { 
   Building2, 
@@ -73,6 +75,7 @@ const MainAppContent: React.FC = () => {
     isAuthenticated,
     activeTab, 
     setActiveTab, 
+    goBack,
     currentRole, 
     selectedDocumentForPrint, 
     setSelectedDocumentForPrint,
@@ -101,6 +104,16 @@ const MainAppContent: React.FC = () => {
     { id: 'qr_verify', label: 'Verify QR', icon: <QrCode className="w-5 h-5" /> },
     { id: 'ai_assistant', label: 'AI Assistant', icon: <Sparkles className="w-5 h-5" /> },
     { id: 'announcements', label: 'Advisories', icon: <Megaphone className="w-5 h-5" /> },
+    { id: 'officials_directory', label: 'Officials Directory', icon: <Users2 className="w-5 h-5" /> },
+  ];
+
+  const guestTabs = [
+    { id: 'guest_home', label: 'Guest Portal', icon: <Home className="w-5 h-5" /> },
+    { id: 'complaints', label: 'Report Incident', icon: <AlertTriangle className="w-5 h-5" /> },
+    { id: 'qr_verify', label: 'Verify Document', icon: <QrCode className="w-5 h-5" /> },
+    { id: 'announcements', label: 'Advisories', icon: <Megaphone className="w-5 h-5" /> },
+    { id: 'ai_assistant', label: 'AI Assistant', icon: <Sparkles className="w-5 h-5" /> },
+    { id: 'officials_directory', label: 'Officials Directory', icon: <Users2 className="w-5 h-5" /> },
   ];
 
   const staffTabs = [
@@ -110,6 +123,7 @@ const MainAppContent: React.FC = () => {
     { id: 'staff_residents', label: 'Masterlist', icon: <Users2 className="w-5 h-5" /> },
     { id: 'staff_incidents', label: 'Blotter & Lupon', icon: <ShieldCheck className="w-5 h-5" /> },
     { id: 'staff_cashier', label: 'Treasury', icon: <DollarSign className="w-5 h-5" /> },
+    { id: 'ai_assistant', label: 'AI Assistant', icon: <Sparkles className="w-5 h-5" /> },
     { id: 'staff_announcements', label: 'Advisories', icon: <Megaphone className="w-5 h-5" /> },
   ];
 
@@ -117,22 +131,16 @@ const MainAppContent: React.FC = () => {
     { id: 'executive_dashboard', label: 'Intelligence', icon: <PieChart className="w-5 h-5" /> },
     { id: 'official_blotter', label: 'Blotter', icon: <ShieldCheck className="w-5 h-5" /> },
     { id: 'official_audit', label: 'Audit Trail', icon: <ClipboardList className="w-5 h-5" /> },
+    { id: 'ai_assistant', label: 'AI Assistant', icon: <Sparkles className="w-5 h-5" /> },
     { id: 'official_announcements', label: 'Advisories', icon: <Megaphone className="w-5 h-5" /> },
-  ];
-
-  const guestTabs = [
-    { id: 'guest_home', label: 'Guest Portal', icon: <Home className="w-5 h-5" /> },
-    { id: 'file_report', label: 'File Report', icon: <AlertTriangle className="w-5 h-5" /> },
-    { id: 'report_status', label: 'Report Status', icon: <FileCheck2 className="w-5 h-5" /> },
-    { id: 'qr_verify', label: 'Verify Document', icon: <QrCode className="w-5 h-5" /> },
-    { id: 'ai_assistant', label: 'Ka-Barangay AI', icon: <Sparkles className="w-5 h-5" /> },
+    { id: 'manage_officials', label: 'Manage Officials', icon: <Users2 className="w-5 h-5" /> },
   ];
 
   const currentTabs = 
+    currentRole === 'guest' ? guestTabs :
     currentRole === 'citizen' ? citizenTabs :
     currentRole === 'staff' ? staffTabs : 
-    currentRole === 'official' ? officialTabs : 
-    currentRole === 'guest' ? guestTabs : [];
+    currentRole === 'official' ? officialTabs : [];
 
   const renderCurrentView = () => {
     if (isPageLoading) {
@@ -166,6 +174,8 @@ const MainAppContent: React.FC = () => {
         return <AppointmentsView />;
       case 'announcements':
         return <OfficialAnnouncementsManager />;
+      case 'officials_directory':
+        return <OfficialsDirectory />;
 
       // Staff Views
       case 'dashboard':
@@ -195,6 +205,8 @@ const MainAppContent: React.FC = () => {
         return <AuditTrailViewer />;
       case 'official_announcements':
         return <OfficialAnnouncementsManager />;
+      case 'manage_officials':
+        return <ManageOfficials />;
 
       // Guest Views (added explicitly here for clarity, though qr_verify/ai_assistant fall through to Citizen if no exact match, we should handle them explicitly here if we want to ensure separation)
       case 'guest_home':
@@ -209,12 +221,12 @@ const MainAppContent: React.FC = () => {
         return <GuestHelp />;
 
       default:
-        return currentRole === 'citizen' 
-          ? <CitizenHome /> 
-          : currentRole === 'staff' 
-          ? <StaffDashboard /> 
+        return currentRole === 'citizen'
+          ? <CitizenHome />
           : currentRole === 'guest'
           ? <GuestPortal />
+          : currentRole === 'staff' 
+          ? <StaffDashboard />
           : <ExecutiveDashboard />;
     }
   };
@@ -234,7 +246,7 @@ const MainAppContent: React.FC = () => {
       {/* Bottom Navigation Bar */}
       {currentTabs.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] md:hidden">
-          <div className="flex items-center justify-around w-full overflow-x-auto scrollbar-none px-2 py-2 gap-2">
+          <div className="flex flex-wrap items-center justify-center w-full px-2 py-2 gap-1 sm:gap-2">
             {currentTabs.map((tab) => {
               const isActive = activeTab === tab.id || (tab.id === 'dashboard' && activeTab === 'staff_dashboard') || (tab.id === 'executive_dashboard' && activeTab === 'official_dashboard') || (tab.id === 'guest_home' && activeTab === 'guest_home');
               return (
@@ -242,10 +254,12 @@ const MainAppContent: React.FC = () => {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   title={tab.label}
-                  className={`flex flex-col items-center justify-center p-3 min-w-[64px] transition-colors rounded-xl ${
+                  className={`flex flex-col items-center justify-center p-2 sm:p-3 min-w-[56px] flex-1 transition-colors rounded-xl ${
                     isActive
                       ? currentRole === 'citizen'
                         ? 'text-emerald-700 bg-emerald-50'
+                      : currentRole === 'guest'
+                        ? 'bg-amber-700 text-white shadow-xs'
                         : currentRole === 'staff'
                         ? 'text-blue-700 bg-blue-50'
                         : currentRole === 'official'
@@ -267,9 +281,9 @@ const MainAppContent: React.FC = () => {
 
       {/* Desktop Sidebar / Sub-Navbar Navigation */}
       {currentTabs.length > 0 && (
-        <div className="hidden md:block bg-white border-b border-slate-200 sticky top-16 sm:top-20 z-30 shadow-2xs overflow-x-auto scrollbar-none">
+        <div className="hidden md:block bg-white border-b border-slate-200 sticky top-16 sm:top-20 z-30 shadow-2xs">
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-1 sm:gap-2 py-2.5">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1 sm:gap-2 py-2.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-2 hidden md:inline">
                 Navigation:
               </span>
@@ -306,7 +320,7 @@ const MainAppContent: React.FC = () => {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 overflow-x-hidden pb-24 md:pb-8 relative">
         {!currentTabs.some(tab => tab.id === activeTab) && (
           <button 
-            onClick={() => setActiveTab(currentRole === 'guest' ? 'guest_home' : currentRole === 'staff' ? 'staff_dashboard' : currentRole === 'official' ? 'official_dashboard' : 'home')}
+            onClick={goBack}
             className="flex items-center gap-2 text-slate-500 hover:text-emerald-700 mb-6 font-bold text-sm transition-colors w-fit cursor-pointer group"
           >
             <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center group-hover:bg-emerald-50 transition-colors">
@@ -335,11 +349,17 @@ const MainAppContent: React.FC = () => {
           onClose={() => setSelectedDocumentForPrint(null)}
         />
       )}
+      {/* Floating AI Assistant Button (Only if not currently on AI tab) */}
+      {activeTab !== 'ai_assistant' && (
+        <button
+          onClick={() => setActiveTab('ai_assistant')}
+          className="fixed bottom-24 md:bottom-8 right-4 md:right-8 z-50 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white rounded-full p-4 shadow-lg shadow-emerald-900/20 flex items-center justify-center group cursor-pointer hover:scale-105 transition-all duration-300"
+          title="Ask Ka-Barangay AI"
+        >
+          <Sparkles className="w-6 h-6 text-amber-300 group-hover:animate-pulse" />
+        </button>
+      )}
 
-      {/* Clean Civic Footer */}
-      <footer className="no-print bg-white border-t border-slate-200 mt-auto py-6 text-center text-slate-500 text-xs">
-        © 2026 e-Kapitan Civic Platform. All rights reserved.
-      </footer>
     </div>
   );
 };

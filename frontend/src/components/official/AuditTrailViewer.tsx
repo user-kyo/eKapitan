@@ -26,7 +26,7 @@ export const AuditTrailViewer: React.FC = () => {
     return matchesModule && matchesSearch;
   });
 
-  const modules = ['All', 'Document Processing', 'Queue System', 'Incident Blotter', 'Civil Registry', 'Auth / Roles'];
+  const modules = ['All', 'Records', 'Documents', 'Queue', 'Security', 'Configuration'];
 
   return (
     <div className={`space-y-6 ${largeTextMode ? 'text-lg' : 'text-base'}`}>
