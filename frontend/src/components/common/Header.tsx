@@ -22,7 +22,6 @@ import {
   Settings,
   HelpCircle
 } from 'lucide-react';
-import { createPortal } from 'react-dom';
 
 export const Header: React.FC = () => {
   const { 
@@ -69,6 +68,7 @@ export const Header: React.FC = () => {
   const guestTabs = [
     { id: 'complaints', label: 'Report Incident' },
     { id: 'qr_verify', label: 'Verify Document' },
+    { id: 'ai_assistant', label: 'Ka-Barangay AI' },
     { id: 'announcements', label: 'Advisories' },
     { id: 'officials_directory', label: 'Officials Directory' },
   ];
@@ -80,6 +80,7 @@ export const Header: React.FC = () => {
     { id: 'staff_residents', label: 'Resident Masterlist' },
     { id: 'staff_incidents', label: 'Blotter & Lupon' },
     { id: 'staff_cashier', label: 'Treasury & Revenue' },
+    { id: 'ai_assistant', label: 'Ka-Barangay AI' },
     { id: 'staff_announcements', label: 'Publish Advisory' },
   ];
 
@@ -87,6 +88,7 @@ export const Header: React.FC = () => {
     { id: 'executive_dashboard', label: 'Executive Intelligence' },
     { id: 'official_blotter', label: 'Peace & Order Blotter' },
     { id: 'official_audit', label: 'Audit Trail' },
+    { id: 'ai_assistant', label: 'Ka-Barangay AI' },
     { id: 'official_announcements', label: 'Barangay Advisories' },
     { id: 'manage_officials', label: 'Manage Officials' },
   ];
@@ -97,45 +99,7 @@ export const Header: React.FC = () => {
     currentRole === 'staff' ? staffTabs : officialTabs;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
     <header className="print:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-      {/* Top Civic Utility Bar */}
-      <div className="bg-slate-900 text-slate-200 text-xs px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 font-medium tracking-wide text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Republic of the Philippines • City of Pasig • Barangay 4A
-          </span>
-          <span className="hidden md:inline text-slate-500">|</span>
-          <span className="hidden md:inline text-slate-400">Office Hours: Mon - Fri 8:00 AM - 5:00 PM</span>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => setHotlineModalOpen(true)}
-            className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-semibold transition-colors cursor-pointer"
-            id="emergency-hotlines-btn"
-          >
-            <PhoneCall className="w-3.5 h-3.5" />
-            <span>Emergency: (049) 562-1111</span>
-          </button>
-
-          {/* Large Text / Accessibility Toggle */}
-          <button
-            onClick={() => setLargeTextMode(prev => !prev)}
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded transition-all text-xs font-medium cursor-pointer ${
-              largeTextMode 
-                ? 'bg-amber-400 text-slate-950 font-bold' 
-                : 'text-slate-300 hover:text-white bg-slate-800'
-            }`}
-            title="Toggle Large Text for easier reading (Senior & Accessibility Mode)"
-            id="accessibility-text-toggle"
-          >
-            <Type className="w-3.5 h-3.5" />
-            <span>{largeTextMode ? 'Large Text: ON' : 'Large Text'}</span>
-          </button>
-        </div>
-      </div>
 
       {/* Main Navigation Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -160,7 +124,6 @@ export const Header: React.FC = () => {
                 <span className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-heading whitespace-nowrap">
                   e-Kapitan
                 </span>
-                <span className="hidden sm:inline-block bg-emerald-100 text-emerald-800 text-[11px] font-semibold px-2 py-0.5 rounded-full border border-emerald-200">
                 <span className="hidden sm:inline-block bg-emerald-100 text-emerald-800 text-[11px] font-semibold px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap">
                   Barangay 4A
                 </span>
@@ -399,35 +362,6 @@ export const Header: React.FC = () => {
 
 
 
-      {/* Emergency Hotlines Modal */}
-      {typeof document !== 'undefined' && createPortal(
-        <AnimatePresence>
-          {hotlineModalOpen && (
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setHotlineModalOpen(false)}
-              className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-            >
-              <motion.div 
-                initial={{ scale: 0.95, opacity: 0, y: 20 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                onClick={(e) => e.stopPropagation()}
-                className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200"
-              >
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2 text-rose-600 font-bold text-lg font-heading">
-                    <PhoneCall className="w-5 h-5" />
-                    <span>Barangay 4A Emergency Hotlines</span>
-                  </div>
-                  <button
-                    onClick={() => setHotlineModalOpen(false)}
-                    className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
         <div className="lg:hidden absolute top-full left-0 w-full border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-4 shadow-xl animate-in fade-in slide-in-from-top-2">
@@ -498,34 +432,41 @@ export const Header: React.FC = () => {
       )}
 
       {/* Emergency Hotlines Modal */}
-      {hotlineModalOpen && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in" style={{ position: 'fixed' }}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2 text-rose-600 font-bold text-lg font-heading">
-                <PhoneCall className="w-5 h-5" />
-                <span>Barangay 4A Emergency Hotlines</span>
-              </div>
-              <button
-                onClick={() => setHotlineModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 p-1"
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {hotlineModalOpen && (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setHotlineModalOpen(false)}
+              className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+            >
+              <motion.div 
+                initial={{ scale: 0.95, opacity: 0, y: 20 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.95, opacity: 0, y: 20 }}
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200"
               >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3 mt-4">
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-rose-900">Barangay Emergency Operations (24/7)</p>
-                  <p className="text-sm font-extrabold text-rose-700 mt-0.5">(049) 562-1111 / 0917-888-5673</p>
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2 text-rose-600 font-bold text-lg font-heading">
+                    <PhoneCall className="w-5 h-5" />
+                    <span>Barangay 4A Emergency Hotlines</span>
+                  </div>
+                  <button
+                    onClick={() => setHotlineModalOpen(false)}
+                    className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
 
                 <div className="space-y-3 mt-4">
                   <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-rose-900">Barangay Emergency Operations (24/7)</p>
-                      <p className="text-sm font-extrabold text-rose-700 mt-0.5">(02) 8642-1111 / 0917-888-5673</p>
+                      <p className="text-sm font-extrabold text-rose-700 mt-0.5">(049) 562-1111 / 0917-888-5673</p>
                     </div>
                     <span className="text-[10px] font-bold bg-rose-200 text-rose-900 px-2 py-1 rounded-md">24/7 Blue Alert</span>
                   </div>
@@ -533,7 +474,7 @@ export const Header: React.FC = () => {
                   <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-slate-800">Barangay Tanod Headquarters (Security)</p>
-                      <p className="text-sm font-semibold text-slate-900 mt-0.5">(02) 8642-2222</p>
+                      <p className="text-sm font-semibold text-slate-900 mt-0.5">(049) 562-2222</p>
                     </div>
                     <span className="text-[10px] text-slate-500">Patrol Base</span>
                   </div>
@@ -541,7 +482,7 @@ export const Header: React.FC = () => {
                   <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-slate-800">Barangay 4A Health Center</p>
-                      <p className="text-sm font-semibold text-slate-900 mt-0.5">(02) 8642-3333</p>
+                      <p className="text-sm font-semibold text-slate-900 mt-0.5">(049) 562-3333</p>
                     </div>
                     <span className="text-[10px] text-slate-500">Ambulance Dispatch</span>
                   </div>
@@ -553,18 +494,6 @@ export const Header: React.FC = () => {
                     </div>
                     <span className="text-[10px] text-blue-800 font-semibold">National</span>
                   </div>
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-slate-800">Barangay Tanod Headquarters (Security)</p>
-                  <p className="text-sm font-semibold text-slate-900 mt-0.5">(049) 562-2222</p>
-                </div>
-                <span className="text-[10px] text-slate-500">Patrol Base</span>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-slate-800">Barangay 4A Health Center</p>
-                  <p className="text-sm font-semibold text-slate-900 mt-0.5">(049) 562-3333</p>
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-slate-100 flex justify-end">
@@ -590,7 +519,7 @@ export const Header: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setLogoutModalOpen(false)}
-              className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+              className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
             >
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0, y: 20 }}
@@ -628,13 +557,6 @@ export const Header: React.FC = () => {
           )}
         </AnimatePresence>,
       document.body)}
-                Close Hotlines
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
     </header>
   );
 };

@@ -153,9 +153,6 @@ export const OfficialDocumentTemplate: React.FC<OfficialDocumentTemplateProps> =
 
               <div className="flex-1 px-4">
                 <p className="text-xs font-medium tracking-wider text-slate-600 uppercase">Republic of the Philippines</p>
-                <p className="text-xs font-medium text-slate-600">National Capital Region • San Pablo City</p>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-heading tracking-tight mt-0.5">
-                  Barangay 4A
                 <p className="text-xs font-medium text-slate-600">Province of Laguna • City of San Pablo</p>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-heading tracking-tight mt-0.5">
                   BARANGAY 4A

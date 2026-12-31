@@ -52,6 +52,7 @@ interface BarangayContextType {
   // Navigation
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  goBack: () => void;
 
   // Accessibility
   largeTextMode: boolean;
@@ -85,6 +86,8 @@ interface BarangayContextType {
   createIncidentReport: (data: Partial<IncidentReport>) => IncidentReport;
   updateIncidentReportStatus: (id: string, status: IncidentStatus, note: string, assignedTo?: string) => void;
   
+  createAnnouncement: (data: Partial<Announcement>) => void;
+  
   registerResident: (data: Omit<Resident, 'id' | 'residentNumber' | 'registeredDate'>) => Resident;
   resolveDuplicateFlag: (flagId: string, resolution: 'merge' | 'keep_separate' | 'false_positive', notes: string) => void;
   
@@ -93,8 +96,6 @@ interface BarangayContextType {
   updateKnowledgeItem: (id: string, updates: Partial<KnowledgeBaseItem>) => void;
   
   bookAppointment: (data: Omit<Appointment, 'id' | 'referenceNumber'>) => Appointment;
-  createAnnouncement: (data: Partial<Announcement>) => void;
-
   updateOfficial: (id: string, updates: Partial<Official>) => void;
   addOfficial: (data: Omit<Official, 'id'>) => Official;
 
@@ -147,10 +148,6 @@ const ROLE_PROFILES: Record<UserRole, UserProfile> = {
   },
   guest: {
     id: 'user-guest',
-    name: 'Guest User',
-    role: 'guest',
-    roleTitle: 'Non-Resident / Guest',
-    email: 'guest@e-kapitan.local',
     name: 'Public Guest',
     role: 'guest',
     roleTitle: 'Unregistered Guest / Non-Resident',
@@ -162,7 +159,27 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [currentRole, setCurrentRole] = useState<UserRole>('citizen');
   const [currentUser, setCurrentUser] = useState<UserProfile>(ROLE_PROFILES.citizen);
-  const [activeTab, setActiveTab] = useState<string>('home');
+  const [activeTab, _setActiveTab] = useState<string>('home');
+  const [tabHistory, setTabHistory] = useState<string[]>([]);
+  
+  const setActiveTab = (tab: string) => {
+    if (tab !== activeTab) {
+      setTabHistory(prev => [...prev, activeTab]);
+      _setActiveTab(tab);
+    }
+  };
+
+  const goBack = () => {
+    if (tabHistory.length > 0) {
+      const prev = tabHistory[tabHistory.length - 1];
+      setTabHistory(prevHist => prevHist.slice(0, -1));
+      _setActiveTab(prev);
+    } else {
+      // Fallback
+      _setActiveTab(currentRole === 'guest' ? 'guest_home' : currentRole === 'staff' ? 'staff_dashboard' : currentRole === 'official' ? 'official_dashboard' : 'home');
+    }
+  };
+
   const [largeTextMode, setLargeTextMode] = useState<boolean>(false);
 
   // Data states
@@ -237,8 +254,6 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setActiveTab('announcements');
     } else if (role === 'staff') {
       setActiveTab('dashboard');
-    } else if (role === 'guest') {
-      setActiveTab('guest_home');
     } else {
       setActiveTab('executive_dashboard');
     }
@@ -446,6 +461,22 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       prev.map((t) => (t.id === ticketId ? { ...t, status: 'no_show' } : t))
     );
     addToast('Ticket Marked as No Show', 'Ticket skipped and archived.', 'warning');
+  };
+
+  const createAnnouncement = (data: Partial<Announcement>) => {
+    const newAnnouncement: Announcement = {
+      id: 'anc-' + Date.now(),
+      title: data.title || 'New Announcement',
+      category: data.category || 'Advisory',
+      content: data.content || '',
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      author: currentUser.name,
+      isUrgent: !!data.isUrgent,
+      targetPurok: data.targetPurok
+    };
+    setAnnouncements(prev => [newAnnouncement, ...prev]);
+    logAudit('Posted Announcement', 'Configuration', `New ${newAnnouncement.category}: ${newAnnouncement.title}`);
+    addToast('Announcement Posted', 'Successfully broadcasted to residents.', 'success');
   };
 
   const createIncidentReport = (data: Partial<IncidentReport>): IncidentReport => {
@@ -660,21 +691,6 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return newOfficial;
   };
 
-  const createAnnouncement = (data: Partial<Announcement>) => {
-    const newAnnouncement: Announcement = {
-      id: 'ann-' + Date.now(),
-      title: data.title || '',
-      content: data.content || '',
-      category: data.category as any || 'Advisory',
-      targetPurok: data.targetPurok || 'All',
-      isUrgent: !!data.isUrgent,
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      author: currentUser.name
-    };
-    setAnnouncements(prev => [newAnnouncement, ...prev]);
-    logAudit('Add Announcement', 'Configuration', `Created announcement: ${data.title}`);
-    addToast('Announcement Posted', 'The advisory is now visible to the public.', 'success');
-  };
 
   const callNextQueueTicket = (counterNumber: number) => {
     const nextTicket = queueTickets.find(t => t.status === 'waiting');
@@ -696,6 +712,7 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         switchUserRole,
         activeTab,
         setActiveTab,
+        goBack,
         largeTextMode,
         setLargeTextMode,
         services,
@@ -720,13 +737,13 @@ export const BarangayProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         dismissQueueTicket,
         createIncidentReport,
         updateIncidentReportStatus,
+        createAnnouncement,
         registerResident,
         resolveDuplicateFlag,
         updatePriorityConfig,
         addKnowledgeItem,
         updateKnowledgeItem,
         bookAppointment,
-        createAnnouncement,
         updateOfficial,
         addOfficial,
         selectedRequestForReview,

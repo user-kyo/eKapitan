@@ -1,4 +1,3 @@
-export type UserRole = 'citizen' | 'staff' | 'official' | 'guest';
 export type UserRole = 'citizen' | 'guest' | 'staff' | 'official';
 
 export interface UserProfile {
@@ -42,8 +41,8 @@ export interface Resident {
   occupation: string;
   isSenior: boolean;
   isPWD: boolean;
-  isIndigent?: boolean;
   isVoter: boolean;
+  isIndigent?: boolean;
   registeredDate: string;
   status: ResidentStatus;
   notes?: string;
@@ -221,7 +220,7 @@ export interface Appointment {
 export interface Announcement {
   id: string;
   title: string;
-  category: 'Advisory' | 'Health' | 'Event' | 'Program' | 'Emergency';
+  category: string;
   content: string;
   date: string;
   author: string;

@@ -27,6 +27,7 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({ onOpenWalkInModa
     incidents, 
     residents, 
     setActiveTab, 
+    callQueueTicket,
     callNextQueueTicket,
     largeTextMode 
   } = useBarangay();
